@@ -2,7 +2,9 @@ mod bundle;
 
 use crate::bundle::{BuildArtifact, PackageType, Settings, bundle_project};
 use anyhow::Result;
+use clap::CommandFactory;
 use clap::builder::{PossibleValuesParser, TypedValueParser};
+use clap_complete::{Generator, shells};
 use std::env;
 use std::ffi::OsString;
 use std::path::PathBuf;
@@ -29,6 +31,33 @@ fn about_info() -> String {
         clap::crate_authors!(", "),
         "Bundle Rust executables into OS bundles",
     )
+}
+
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum CompletionShell {
+    Bash,
+    Elvish,
+    Fish,
+    Nushell,
+    Powershell,
+    Zsh,
+}
+
+impl CompletionShell {
+    fn generate(self) -> std::io::Result<()> {
+        let generator: &dyn Generator = match self {
+            Self::Bash => &shells::Bash,
+            Self::Elvish => &shells::Elvish,
+            Self::Fish => &shells::Fish,
+            Self::Nushell => &clap_complete_nushell::Nushell,
+            Self::Powershell => &shells::PowerShell,
+            Self::Zsh => &shells::Zsh,
+        };
+        // Register the plugin executable, leaving Cargo's own completions intact.
+        let mut command = Cli::command().bin_name("cargo-bundle");
+        command.build();
+        generator.try_generate(&command, &mut std::io::stdout().lock())
+    }
 }
 
 #[derive(clap::Parser, Clone)]
@@ -78,6 +107,10 @@ pub struct Cli {
     /// The name of the package to bundle. If not specified, the root package will be used.
     #[arg(short, long, value_name = "SPEC")]
     pub package: Option<String>,
+
+    /// Print a shell completion script for cargo-bundle and exit
+    #[arg(long, value_name = "SHELL", exclusive = true)]
+    completions: Option<CompletionShell>,
 }
 
 /// Runs `cargo build` to make sure the binary file is up-to-date.
@@ -180,7 +213,10 @@ fn run() -> crate::Result<()> {
     if args.len() > 1 && args[1] == "bundle" {
         args.remove(1);
     }
-    let cli = <Cli as clap::Parser>::parse_from(args); // <Cli as clap::Parser>::parse();
+    let cli = <Cli as clap::Parser>::parse_from(args);
+    if let Some(shell) = cli.completions {
+        return shell.generate().map_err(Into::into);
+    }
 
     {
         let output_paths = env::current_dir()

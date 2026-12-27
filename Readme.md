@@ -60,9 +60,34 @@ bundle; the input binary is not modified.
       --all-features         Build a bundle with all crate features
       --no-default-features  Build a bundle without the default crate features
   -p, --package <SPEC>       The name of the package to bundle. If not specified, the root package will be used
+      --completions <SHELL>  Print a shell completion script for cargo-bundle and exit
   -h, --help                 Print help
   -V, --version              Print version
   ```
+
+## Shell completions
+
+Use `cargo bundle --completions <SHELL>` on its own to write a completion
+script to standard output. The supported shells are `bash`, `elvish`, `fish`,
+`nushell`, `powershell` and `zsh`. This works outside a Cargo project.
+
+For example, to load completions in a Bash session:
+
+```bash
+cargo bundle --completions bash > cargo-bundle.bash
+source ./cargo-bundle.bash
+```
+
+In Nushell, save the module and import it at the next prompt:
+
+```nu
+cargo bundle --completions nushell | save cargo-bundle.nu
+use cargo-bundle.nu *
+```
+
+The scripts complete `cargo-bundle` directly. Completion after `cargo bundle`
+also works when the shell's existing Cargo completions delegate to plugins.
+Regenerate saved scripts after upgrading to pick up new flags and formats.
 
 ## Targets
   ```bash

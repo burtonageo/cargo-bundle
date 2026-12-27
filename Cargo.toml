@@ -61,6 +61,8 @@ cab = "0.6.0"
 cargo_metadata = "0.23.1"
 chrono = "0.4.44"
 clap = { version = "4.5.60", features = ["derive", "wrap_help", "cargo"] }
+clap_complete = "4.6.12"
+clap_complete_nushell = "4.6.3"
 dirs = "6.0.0"
 ds_parser = "0.3.0"
 glob = "0.3.3"
